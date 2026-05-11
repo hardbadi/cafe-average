@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tapestry Café – Average Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f0d0a;
+      --surface: #1c1812;
+      --card: #241e17;
+      --accent: #d4a856;
+      --accent2: #8c6c3a;
+      --text: #e8dcc8;
+      --muted: #8c7d6a;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; width: 100%; z-index: 200; padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(15,13,10,.95), transparent); transition: background .3s; }
+    nav.scrolled { background: rgba(15,13,10,.97); backdrop-filter: blur(12px); padding: 14px 60px; }
+    .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; color: var(--accent); letter-spacing: 2px; }
+    .nav-links a { color: var(--muted); text-decoration: none; margin-left: 36px; font-size: .9rem; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+    .nav-cta { background: var(--accent); color: #0f0d0a !important; padding: 10px 22px; border-radius: 2px; font-weight: 600 !important; }
+
+    /* HERO */
+    .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 120px 24px 60px; position: relative; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 40%, #3b2010 0%, var(--bg) 70%); }
+    .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(212,168,86,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(212,168,86,.04) 1px, transparent 1px); background-size: 60px 60px; }
+    .hero-content { position: relative; z-index: 2; }
+    .hero-eyebrow { font-size: .8rem; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 24px; }
+    .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 6rem); line-height: 1.1; color: #fff; margin-bottom: 24px; }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero-sub { max-width: 500px; color: var(--muted); line-height: 1.8; margin: 0 auto 48px; font-size: 1.05rem; }
+    .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { background: var(--accent); color: #0f0d0a; padding: 16px 40px; text-decoration: none; font-weight: 600; font-size: .95rem; letter-spacing: .5px; border-radius: 2px; transition: background .2s, transform .2s; }
+    .btn-primary:hover { background: #f0c46a; transform: translateY(-2px); }
+    .btn-ghost { border: 1px solid var(--accent2); color: var(--accent); padding: 16px 40px; text-decoration: none; font-weight: 500; font-size: .95rem; border-radius: 2px; transition: all .2s; }
+    .btn-ghost:hover { background: rgba(212,168,86,.08); }
+    .scroll-hint { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--muted); font-size: .75rem; letter-spacing: 2px; text-transform: uppercase; animation: bounce 2s infinite; }
+    .scroll-hint::after { content: ''; width: 1px; height: 48px; background: linear-gradient(to bottom, var(--accent2), transparent); }
+    @keyframes bounce { 0%,100%{ transform: translateX(-50%) translateY(0); } 50%{ transform: translateX(-50%) translateY(8px); } }
+
+    /* STATS BAR */
+    .stats { background: var(--surface); border-top: 1px solid rgba(212,168,86,.15); border-bottom: 1px solid rgba(212,168,86,.15); padding: 40px 60px; display: flex; justify-content: center; gap: 80px; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; color: var(--accent); display: block; }
+    .stat-label { font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+    /* SECTION COMMON */
+    section { padding: 100px 60px; max-width: 1200px; margin: 0 auto; }
+    .section-tag { font-size: .78rem; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 3rem); color: #fff; margin-bottom: 20px; }
+    .section-body { color: var(--muted); line-height: 1.9; max-width: 560px; }
+    .divider { width: 60px; height: 2px; background: var(--accent); margin: 24px 0; }
+
+    /* ABOUT SPLIT */
+    .about-split { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .about-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .vis-block { border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+    .vis-block:nth-child(1) { background: #2a1f13; height: 200px; }
+    .vis-block:nth-child(2) { background: #332619; height: 140px; margin-top: 40px; }
+    .vis-block:nth-child(3) { background: #1e1710; height: 140px; }
+    .vis-block:nth-child(4) { background: #2a1f13; height: 200px; margin-top: -40px; }
+
+    /* MENU */
+    .menu-section { background: var(--surface); padding: 100px 60px; }
+    .menu-inner { max-width: 1200px; margin: 0 auto; }
+    .menu-tabs { display: flex; gap: 4px; margin-bottom: 48px; background: rgba(255,255,255,.04); padding: 4px; border-radius: 4px; width: fit-content; }
+    .tab { padding: 10px 28px; border-radius: 3px; cursor: pointer; font-size: .88rem; font-weight: 500; letter-spacing: .5px; color: var(--muted); transition: all .2s; border: none; background: none; font-family: inherit; }
+    .tab.active { background: var(--accent); color: #0f0d0a; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .menu-item { background: var(--card); border: 1px solid rgba(212,168,86,.1); border-radius: 6px; padding: 28px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; transition: border-color .2s, transform .2s; }
+    .menu-item:hover { border-color: var(--accent2); transform: translateY(-3px); }
+    .menu-info h4 { color: #fff; font-size: 1rem; margin-bottom: 6px; font-weight: 500; }
+    .menu-info p { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+    .menu-price { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--accent); white-space: nowrap; }
+    .badge { display: inline-block; font-size: .7rem; letter-spacing: 1px; padding: 3px 8px; border-radius: 20px; background: rgba(212,168,86,.15); color: var(--accent); margin-top: 8px; text-transform: uppercase; }
+
+    /* GALLERY */
+    .gallery-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 240px 240px; gap: 12px; }
+    .gallery-cell { border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+    .gallery-cell:nth-child(1) { grid-row: 1/3; background: #2a1c10; }
+    .gallery-cell:nth-child(2) { background: #1e1912; }
+    .gallery-cell:nth-child(3) { background: #251d14; }
+    .gallery-cell:nth-child(4) { background: #2e2015; }
+    .gallery-cell:nth-child(5) { background: #1a1712; }
+
+    /* RESERVATION */
+    .reservation { background: var(--surface); padding: 100px 60px; }
+    .res-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .res-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group.full { grid-column: 1/-1; }
+    label { font-size: .8rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+    input, select, textarea { background: var(--card); border: 1px solid rgba(255,255,255,.1); color: var(--text); padding: 12px 16px; border-radius: 4px; font-family: inherit; font-size: .95rem; outline: none; transition: border-color .2s; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    select option { background: var(--card); }
+    textarea { min-height: 100px; resize: vertical; }
+    .submit-btn { grid-column: 1/-1; background: var(--accent); color: #0f0d0a; border: none; padding: 16px; font-family: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; border-radius: 2px; letter-spacing: .5px; transition: background .2s; }
+    .submit-btn:hover { background: #f0c46a; }
+    .hours-list { list-style: none; }
+    .hours-list li { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: .95rem; color: var(--muted); }
+    .hours-list li span { color: var(--text); }
+
+    /* FOOTER */
+    footer { background: #080604; border-top: 1px solid rgba(212,168,86,.1); padding: 60px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 60px; max-width: 100%; }
+    .footer-brand .logo { display: block; margin-bottom: 16px; }
+    .footer-brand p { font-size: .9rem; color: var(--muted); line-height: 1.8; max-width: 280px; }
+    .footer-col h5 { font-size: .78rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; }
+    .footer-col a { display: block; color: var(--muted); text-decoration: none; margin-bottom: 10px; font-size: .9rem; transition: color .2s; }
+    .footer-col a:hover { color: var(--text); }
+    .footer-bottom { background: #080604; border-top: 1px solid rgba(255,255,255,.04); text-align: center; padding: 24px 60px; color: var(--muted); font-size: .82rem; }
+
+    @media(max-width:768px) {
+      nav { padding: 16px 24px; }
+      section { padding: 60px 24px; }
+      .about-split, .res-inner { grid-template-columns: 1fr; gap: 40px; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .gallery-cell:nth-child(1) { grid-row: auto; }
+      .stats { gap: 40px; padding: 40px 24px; }
+      footer { grid-template-columns: 1fr; gap: 32px; padding: 40px 24px; }
+      .menu-section { padding: 60px 24px; }
+      .reservation { padding: 60px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="logo">Tapestry</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#menu">Menu</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#reserve" class="nav-cta">Reserve</a>
+  </div>
+</nav>
+
+<section class="hero" style="max-width:100%;padding-left:0;padding-right:0;">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Est. 2019 · Chow Kit, KL</p>
+    <h1>Where Coffee<br>Meets <em>Culture</em></h1>
+    <p class="hero-sub">A carefully crafted space to sip, slow down, and connect. Specialty beans, seasonal menus, and a room full of good energy.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn-primary">Explore Menu</a>
+      <a href="#reserve" class="btn-ghost">Make a Reservation</a>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num">4+</span><span class="stat-label">Years Running</span></div>
+  <div class="stat"><span class="stat-num">12</span><span class="stat-label">Specialty Beans</span></div>
+  <div class="stat"><span class="stat-num">300+</span><span class="stat-label">Happy Regulars</span></div>
+  <div class="stat"><span class="stat-num">4.8★</span><span class="stat-label">Google Rating</span></div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-split">
+    <div class="about-visual">
+      <div class="vis-block">☕</div>
+      <div class="vis-block">🌿</div>
+      <div class="vis-block">🍞</div>
+      <div class="vis-block">🎵</div>
+    </div>
+    <div>
+      <p class="section-tag">Our Story</p>
+      <h2 class="section-title">A Café Woven from Passion</h2>
+      <div class="divider"></div>
+      <p class="section-body">Tapestry was born from a love of good coffee and community. Nestled in the heart of Chow Kit, we believe a neighbourhood café should feel like an extension of your living room — warm, honest, and always welcoming.</p>
+      <br/>
+      <p class="section-body">Our beans are ethically sourced from highland farms across Sabah, Pahang, and Sumatra. Each cup is brewed to order. Each plate is cooked with care.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<div class="menu-section" id="menu">
+  <div class="menu-inner">
+    <p class="section-tag">What We Serve</p>
+    <h2 class="section-title">Our Menu</h2>
+    <div class="divider"></div>
+    <div class="menu-tabs">
+      <button class="tab active" onclick="filterMenu(this,'all')">All</button>
+      <button class="tab" onclick="filterMenu(this,'coffee')">Coffee</button>
+      <button class="tab" onclick="filterMenu(this,'food')">Food</button>
+      <button class="tab" onclick="filterMenu(this,'special')">Specials</button>
+    </div>
+    <div class="menu-grid" id="menuGrid">
+      <div class="menu-item" data-cat="coffee">
+        <div class="menu-info"><h4>Signature White</h4><p>House-blend espresso, textured oat milk, caramel undertone</p><span class="badge">Bestseller</span></div>
+        <div class="menu-price">RM 14</div>
+      </div>
+      <div class="menu-item" data-cat="coffee">
+        <div class="menu-info"><h4>Cold Brew Tonic</h4><p>18-hour brew, sparkling tonic, orange zest</p></div>
+        <div class="menu-price">RM 16</div>
+      </div>
+      <div class="menu-item" data-cat="coffee">
+        <div class="menu-info"><h4>V60 Single Origin</h4><p>Highlight of the week — ask our barista</p><span class="badge">Limited</span></div>
+        <div class="menu-price">RM 18</div>
+      </div>
+      <div class="menu-item" data-cat="food">
+        <div class="menu-info"><h4>Avocado Toast</h4><p>Sourdough, smashed avocado, feta, chilli oil</p></div>
+        <div class="menu-price">RM 22</div>
+      </div>
+      <div class="menu-item" data-cat="food">
+        <div class="menu-info"><h4>Baked Eggs</h4><p>Tomato sugo, feta, ciabatta, fresh herbs</p><span class="badge">Popular</span></div>
+        <div class="menu-price">RM 25</div>
+      </div>
+      <div class="menu-item" data-cat="food">
+        <div class="menu-info"><h4>Banana Bread</h4><p>House-baked, brown butter glaze, served warm</p></div>
+        <div class="menu-price">RM 13</div>
+      </div>
+      <div class="menu-item" data-cat="special">
+        <div class="menu-info"><h4>Weekend Brunch Set</h4><p>Plate + drink + pastry. Weekends only, 9am–12pm</p><span class="badge">Seasonal</span></div>
+        <div class="menu-price">RM 38</div>
+      </div>
+      <div class="menu-item" data-cat="special">
+        <div class="menu-info"><h4>Barista Pairing</h4><p>Chef's dessert paired with filter coffee by our team</p><span class="badge">New</span></div>
+        <div class="menu-price">RM 42</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<section id="gallery" style="max-width:1200px;">
+  <p class="section-tag">The Space</p>
+  <h2 class="section-title">Come See Us</h2>
+  <div class="divider"></div>
+  <div class="gallery-grid" style="margin-top:40px;">
+    <div class="gallery-cell">☕</div>
+    <div class="gallery-cell">🌿</div>
+    <div class="gallery-cell">🪴</div>
+    <div class="gallery-cell">📖</div>
+    <div class="gallery-cell">🍽️</div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<div class="reservation" id="reserve">
+  <div class="res-inner">
+    <div>
+      <p class="section-tag">Book a Spot</p>
+      <h2 class="section-title">Make a Reservation</h2>
+      <div class="divider"></div>
+      <p class="section-body" style="margin-bottom:40px;">Walk-ins are welcome, but reservations guarantee your table. We hold bookings for 15 minutes.</p>
+      <ul class="hours-list">
+        <li>Monday – Friday <span>8:00am – 6:00pm</span></li>
+        <li>Saturday <span>8:00am – 8:00pm</span></li>
+        <li>Sunday <span>9:00am – 5:00pm</span></li>
+        <li>Public Holidays <span>10:00am – 4:00pm</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="res-form">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="Ahmad"/>
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Razali"/>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" placeholder="012-345 6789"/>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date"/>
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <select>
+            <option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option>
+            <option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option>
+            <option>3:00 PM</option><option>4:00 PM</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Guests</label>
+          <select>
+            <option>1 Person</option><option>2 People</option><option>3 People</option>
+            <option>4 People</option><option>5+ People</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Special Request</label>
+          <textarea placeholder="Allergies, celebrations, accessibility needs..."></textarea>
+        </div>
+        <button class="submit-btn">Reserve My Table</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-brand">
+    <span class="logo">Tapestry</span>
+    <p>A café woven from good coffee, honest food, and community warmth. Chow Kit, KL.</p>
+  </div>
+  <div class="footer-col">
+    <h5>Navigate</h5>
+    <a href="#about">About Us</a>
+    <a href="#menu">Menu</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#reserve">Reservations</a>
+  </div>
+  <div class="footer-col">
+    <h5>Contact</h5>
+    <a href="#">📞 03-7622 8720</a>
+    <a href="#">📍 Jalan Chow Kit, KL</a>
+    <a href="#">📸 @tapestry.kl</a>
+    <a href="#">✉️ hello@tapestry.kl</a>
+  </div>
+</footer>
+<div class="footer-bottom">&copy; 2025 Tapestry Café · Crafted with care in KL</div>
+
+<script>
+  // Sticky nav
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Menu filter
+  function filterMenu(btn, cat) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.style.display = (cat === 'all' || item.dataset.cat === cat) ? 'flex' : 'none';
+    });
+  }
+
+  // Fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.style.opacity=1; e.target.style.transform='translateY(0)'; } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.menu-item, .vis-block, .gallery-cell, .stat').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
